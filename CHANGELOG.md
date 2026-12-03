@@ -12,6 +12,17 @@
 
 ## [Unreleased]
 
+### Changed
+- Hosting setup to expect the host Caddy to do all the proxying
+- `Caddyfile` to be a snippet for the host Caddy config
+- `www.pep20.org` to redirect to `pep20.org`
+
+### Removed
+- Custom Caddy config from the image
+
+### Fixed
+- 502 on the Plausible script and event endpoints (hopefully)
+
 
 ## [25.7.20] - 2025-07-20
 

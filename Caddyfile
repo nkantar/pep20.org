@@ -1,21 +1,30 @@
-awck0kskoso8wg8wkkc84c08.5.78.24.144.sslip.io:80,
-awck0kskoso8wg8wkkc84c08.5.78.24.144.sslip.io:443,
-pep20.org:80,
-pep20.org:443,
-www.pep20.org:80,
-www.pep20.org:443 {
-    root * /srv
-    file_server
+# Host-level snippet for coolbox. This is NOT baked into the image -- the
+# container speaks plain HTTP on :80 and knows nothing about TLS or domains.
+#
+# The upstream below is the one thing that has to stay in sync with the
+# container name Coolify generates. If this starts returning 502, that name is
+# what drifted -- read the current one off `docker ps` and update here.
 
-    @plausible path /js/script.js /api/event
-    handle @plausible {
-        rewrite /js/script.js /js/script.js
-        reverse_proxy https://plausible.io {
-            header_up Host {http.reverse_proxy.upstream.hostport}
-            header_up X-Forwarded-For {http.request.header.X-Forwarded-For}
-            transport http {
-                tls
-            }
-        }
-    }
+pep20.org {
+	# Proxied first-party so ad blockers don't eat analytics.
+	@plausible path /js/script.js /api/event
+	handle @plausible {
+		rewrite /js/script.js /js/script.js
+		reverse_proxy https://plausible.io {
+			header_up Host {http.reverse_proxy.upstream.hostport}
+			header_up X-Forwarded-For {remote_host}
+			transport http {
+				tls
+			}
+		}
+	}
+
+	handle {
+		encode gzip zstd
+		reverse_proxy pep20-org:80
+	}
+}
+
+www.pep20.org {
+	redir https://pep20.org{uri} permanent
 }

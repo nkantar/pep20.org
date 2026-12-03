@@ -1,4 +1,4 @@
 FROM caddy:alpine
 
-COPY Caddyfile /etc/caddy/Caddyfile
-COPY src /srv/
+# ponytail: stock image config serves /usr/share/caddy on :80, all routing lives in the host Caddy
+COPY src /usr/share/caddy/
